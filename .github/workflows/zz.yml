@@ -1,0 +1,15 @@
+name: zz
+on: {push: {branches: ['ci-*']}}
+jobs:
+  without:
+    runs-on: ubuntu-latest
+    strategy: {matrix: {fix: [with, without]}, fail-fast: false}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 8}
+      - run: |
+          sudo apt-get install -y -qq libcppunit-dev libutfcpp-dev zlib1g-dev >/dev/null
+          if [ ${{matrix.fix}} = without ]; then git checkout b533ea7a3eecbf03d5e4482921a13e190e4786ee -- taglib; git status --short; fi
+          cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug >/dev/null
+          cmake --build build -j4 2>&1 | grep -E "warning|error" || true
+          cd build/tests && ./test_runner > r.log 2>&1 || true; tail -40 r.log
