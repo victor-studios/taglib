@@ -462,6 +462,9 @@ void Matroska::File::read(bool readProperties, Properties::ReadStyle readStyle)
 
   if(readProperties) {
     d->properties = std::make_unique<Properties>(this);
+    // Attached files such as cover art are not part of the audio stream.
+    d->properties->setStreamLength(
+      fileLength - (d->attachments ? d->attachments->size() : 0));
 
     for(const auto &element : *head) {
       if(const auto id = element->getId(); id == EBML::Element::Id::DocType) {

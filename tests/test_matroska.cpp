@@ -223,6 +223,7 @@ class TestMatroska : public CppUnit::TestFixture
   CPPUNIT_TEST(testPropertiesAudioDefaults);
   CPPUNIT_TEST(testSimpleTagsAndAttachments);
   CPPUNIT_TEST(testAddRemoveTagsAttachments);
+  CPPUNIT_TEST(testBitrateWithAttachments);
   CPPUNIT_TEST(testTagsWebm);
   CPPUNIT_TEST(testRepeatedSave);
   CPPUNIT_TEST(testPropertyInterface);
@@ -507,6 +508,24 @@ public:
     const ByteVector origData = PlainFile(TEST_FILE_PATH_C("no-tags.mka")).readAll();
     const ByteVector fileData = PlainFile(newname.c_str()).readAll();
     CPPUNIT_ASSERT(origData == fileData);
+  }
+
+  void testBitrateWithAttachments()
+  {
+    ScopedFileCopy copy("no-tags", ".mka");
+    const string newname = copy.fileName();
+    {
+      Matroska::File f(newname.c_str());
+      CPPUNIT_ASSERT_EQUAL(223, f.audioProperties()->bitrate());
+      f.attachments(true)->addAttachedFile(Matroska::AttachedFile(
+        ByteVector(100000, 'x'), "cover.jpg", "image/jpeg"));
+      CPPUNIT_ASSERT(f.save());
+    }
+    {
+      Matroska::File f(newname.c_str());
+      CPPUNIT_ASSERT(f.length() > 100000);
+      CPPUNIT_ASSERT_EQUAL(223, f.audioProperties()->bitrate());
+    }
   }
 
   void testAddRemoveTagsAttachments()

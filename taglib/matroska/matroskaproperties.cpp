@@ -46,6 +46,7 @@ public:
   String docType;
   int docTypeVersion { 0 };
   int length { 0 };
+  offset_t streamLength { -1 };
   int bitrate { -1 };
   int sampleRate { 0 };
   int channels { 0 };
@@ -75,7 +76,9 @@ int Matroska::Properties::bitrate() const
     // A short duration in a large file makes the quotient exceed the int
     // bitrate() returns, and converting it would wrap to a negative
     // bitrate. Report an unknown bitrate instead, as a zero length does.
-    const long long bitrate = d->length > 0 ? d->file->length() * 8 / d->length : 0;
+    const long long streamLength =
+      d->streamLength >= 0 ? d->streamLength : d->file->length();
+    const long long bitrate = d->length > 0 ? streamLength * 8 / d->length : 0;
     d->bitrate = bitrate >= 0 && bitrate <= std::numeric_limits<int>::max()
       ? static_cast<int>(bitrate) : 0;
   }
@@ -124,6 +127,11 @@ String Matroska::Properties::title() const
 void Matroska::Properties::setLengthInMilliseconds(int length)
 {
   d->length = length;
+}
+
+void Matroska::Properties::setStreamLength(offset_t streamLength)
+{
+  d->streamLength = streamLength;
 }
 
 void Matroska::Properties::setSampleRate(int sampleRate)

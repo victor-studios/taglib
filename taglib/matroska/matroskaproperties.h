@@ -118,6 +118,7 @@ namespace TagLib::Matroska {
     void setDocTypeVersion(int docTypeVersion);
     void setCodecName(const String &codecName);
     void setTitle(const String &title);
+    void setStreamLength(offset_t streamLength);
 
     TAGLIB_MSVC_SUPPRESS_WARNING_NEEDS_TO_HAVE_DLL_INTERFACE
     std::unique_ptr<PropertiesPrivate> d;
